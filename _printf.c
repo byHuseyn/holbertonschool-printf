@@ -9,7 +9,7 @@ int _printf(const char *format, ...)
 {
 	va_list args;
 	int i = 0, count = 0;
-	char *str;
+	char c, *s;
 
 	if (!format)
 		return (-1);
@@ -21,59 +21,45 @@ int _printf(const char *format, ...)
 		if (format[i] == '%')
 		{
 			i++;
-			if (!format[i])
-				return (-1);
 			if (format[i] == 'c')
-				count += _putchar(va_arg(args, int));
+			{
+				c = (char) va_arg(args, int);
+				write(1, &c, 1);
+				count++;
+			}
 			else if (format[i] == 's')
 			{
-				str = va_arg(args, char *);
-				if (!str)
-					str = "(null)";
-				while (*str)
-					count =+ _putchar(*str++);
+				s = va_arg(args, char *);
+				if (!s)
+					s = "(null)";
+				while (*s)
+				{
+					write(1, s, 1);
+					s++;
+					count++;
+				}
 			}
 			else if (format[i] == '%')
-				count += _putchar('%');
-			else if (format[i] == 'd' || format[i] == 'i')
 			{
-				int n = va_arg(args, int);
-				unsigned int num;
-
-				if (n < 0)
-				{
-					count += _putchar('-');
-					num = -n;
-				}
-				else
-					num = n;
-
-				if (num / 10)
-				{
-					char buf[12];
-					int j = 0;
-					while (num)
-					{
-						buf[j++] = (num % 10) + '0';
-						num /= 10;
-					}
-					while (j--)
-						count += _putchar(buf[j]);
-				}
-				else
-					count += _putchar(num + '0');
+				write(1, "%", 1);
+				count++;
 			}
 			else
 			{
-				count += _putchar('%');
-				count += _putchar(format[i]);
+				write(1, "%", 1);
+				write(1, &format[i], 1);
+				count += 2;
 			}
 		}
 		else
-			count += _putchar(format[i]);
+		{
+			write(1, &format[i], 1);
+			count++;
+		}
 		i++;
 	}
 
 	va_end(args);
 	return (count);
 }
+
